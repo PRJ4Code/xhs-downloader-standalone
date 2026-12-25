@@ -7,8 +7,12 @@
     .venv\\Scripts\\python.exe scripts\\build_release.py --install     # 缺少 PyInstaller 时自动安装
 
 产物：
-    dist\\XHS-Downloader\\XHS-Downloader.exe  及依赖/static/locale
-    dist\\XHS-Downloader-v<version>-windows-x64.zip
+    dist\\XHS-Downloader\
+        XHS-Downloader.exe   <- 位于最外层，解压即可见
+        runtime\\            <- Python 依赖与运行时
+        static\\             <- GUI 页面、样式、图标
+        locale\\             <- 多语言翻译
+    dist\\XHS-Downloader-v<version>-windows-x64.zip  （zip 根目录即上述内容，无多余套壳目录）
 """
 
 from __future__ import annotations
@@ -35,10 +39,6 @@ def load_version() -> str:
         return tomllib.load(f)["project"]["version"]
 
 
-def data_arg(path: Path, dest: str) -> str:
-    return f"{path}{os.pathsep}{dest}"
-
-
 def ensure_pyinstaller(install: bool) -> None:
     try:
         import PyInstaller  # noqa: F401
@@ -53,6 +53,7 @@ def ensure_pyinstaller(install: bool) -> None:
 
 
 def build() -> None:
+    shutil.rmtree(APP_DIR, ignore_errors=True)
     cmd = [
         sys.executable,
         "-m",
@@ -61,16 +62,13 @@ def build() -> None:
         "--clean",
         "--onedir",
         # 依赖与数据都放在 exe 同级目录，程序按 sys.executable 所在目录查找 static/locale
+        # 依赖统一放进 runtime/，让 zip 根目录只剩 exe 与少量资源目录
         "--contents-directory",
-        ".",
+        "runtime",
         "--name",
         APP_NAME,
         "--icon",
         str(ROOT / "static" / f"{APP_NAME}.ico"),
-        "--add-data",
-        data_arg(ROOT / "static", "static"),
-        "--add-data",
-        data_arg(ROOT / "locale", "locale"),
         "--collect-all",
         "webview",
         "--collect-all",
@@ -94,6 +92,23 @@ def build() -> None:
     subprocess.check_call(cmd, cwd=ROOT)
 
 
+def copy_resources() -> None:
+    """把程序运行时需要的 static/locale 放到 exe 同级目录。
+
+    程序在 frozen 模式下以 exe 所在目录作为 ROOT 查找 static、locale，
+    因此不能只放进 PyInstaller 的 runtime 内容目录。
+    """
+    static_dst = APP_DIR / "static"
+    shutil.rmtree(static_dst, ignore_errors=True)
+    (static_dst / "GUI").parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(ROOT / "static" / "GUI", static_dst / "GUI")
+    for name in (f"{APP_NAME}.ico", f"{APP_NAME}.tcss"):
+        shutil.copy2(ROOT / "static" / name, static_dst / name)
+    locale_dst = APP_DIR / "locale"
+    shutil.rmtree(locale_dst, ignore_errors=True)
+    shutil.copytree(ROOT / "locale", locale_dst)
+
+
 def make_zip(version: str) -> Path:
     # 清理构建/测试时生成的用户数据，确保不把个人配置打进发布包
     shutil.rmtree(APP_DIR / "Volume", ignore_errors=True)
@@ -107,7 +122,7 @@ def make_zip(version: str) -> Path:
             filenames.sort()
             for name in filenames:
                 full = Path(dirpath) / name
-                arc = Path(APP_NAME) / full.relative_to(APP_DIR)
+                arc = full.relative_to(APP_DIR)
                 zf.write(full, arc.as_posix())
                 count += 1
     digest = hashlib.sha256(out.read_bytes()).hexdigest()
@@ -130,6 +145,7 @@ def main() -> None:
         build()
     if not (APP_DIR / f"{APP_NAME}.exe").is_file():
         sys.exit(f"未找到构建产物：{APP_DIR / (APP_NAME + '.exe')}")
+    copy_resources()
     make_zip(version)
 
 

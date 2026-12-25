@@ -1,6 +1,6 @@
 [project]
 name = "xhs-downloader-standalone"
-version = "2.9.0"
+version = "1.0.0"
 description = "小红书作品 / 账号主页批量下载工具（独立版）"
 readme = "README.md"
 requires-python = ">=3.12"
