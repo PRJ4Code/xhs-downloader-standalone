@@ -48,7 +48,10 @@ class Video:
 
     @staticmethod
     def get_video_items(data: Namespace) -> list:
-        keys = data.safe_extract("video.media.stream").__dict__.keys()
+        stream = data.safe_extract("video.media.stream")
+        if not hasattr(stream, "__dict__"):
+            return []
+        keys = stream.__dict__.keys()
         items = []
         for key in keys:
             item = data.safe_extract(f"video.media.stream.{key}", [])

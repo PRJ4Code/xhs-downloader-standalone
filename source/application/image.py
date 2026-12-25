@@ -61,6 +61,9 @@ class Image:
         for item in items:
             url = None
             stream = Namespace.object_extract(item, "stream", {})
+            if not hasattr(stream, "__dict__"):
+                result.append(url)
+                continue
             for key in vars(stream):
                 url = Namespace.object_extract(
                     stream, f"{key}[0].backupUrls[0]"

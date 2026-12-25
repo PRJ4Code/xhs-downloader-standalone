@@ -71,8 +71,8 @@ class TranslationManager:
         self.current_translator = self.setup_translation(language)
 
     def gettext(self, message):
-        """提供gettext方法"""
-        return self.current_translator.gettext(message)
+        """提供gettext方法；空翻译时回退到原文，避免中文目录空 msgstr 返回空串。"""
+        return self.current_translator.gettext(message) or message
 
 
 # 初始化TranslationManager单例实例

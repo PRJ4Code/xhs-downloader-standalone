@@ -286,7 +286,7 @@ class GuiBackend:
             self.worker = None
         await self._close_xhs()
 
-    def call(self, coroutine):
+    def call(self, coroutine, timeout: float = 30):
         """把协程提交到后台循环，并同步等待 PyWebView API 的返回值。"""
 
         try:
@@ -296,7 +296,7 @@ class GuiBackend:
             if not self.loop:
                 raise RuntimeError("GUI 后端未运行")
             return asyncio.run_coroutine_threadsafe(coroutine, self.loop).result(
-                timeout=30
+                timeout=timeout
             )
         except Exception:
             with suppress(Exception):
@@ -862,9 +862,16 @@ class GuiApi:
         content: str,
         index: list | tuple | None = None,
     ) -> list[dict[str, Any]]:
-        """通过桥接创建任务。"""
+        """通过桥接创建任务。
 
-        return self._backend.call(self._backend.create_tasks(content, index))
+        账号主页需要浏览器滚动逐页抓取全部作品，作品较多时耗时会超过 30 秒，
+        因此为任务创建单独放宽等待时间，避免误报超时失败。
+        """
+
+        return self._backend.call(
+            self._backend.create_tasks(content, index),
+            timeout=600,
+        )
 
     def cancel_task(self, task_id: str) -> bool:
         """取消一个仍处于 pending 状态的任务。"""

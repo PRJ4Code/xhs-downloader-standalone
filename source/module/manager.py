@@ -236,7 +236,8 @@ class Manager:
         await self.request_client.close()
         await self.download_client.close()
         # self.__clean()
-        remove_empty_directories(self.root)
+        # 仅清理下载目录中的空文件夹，不能清理 root，否则会删除空的 Temp 目录，
+        # 当其他实例或正在运行的任务使用 Temp 时会直接下载失败。
         remove_empty_directories(self.folder)
 
     def __check_name_format(self, format_: str) -> str:

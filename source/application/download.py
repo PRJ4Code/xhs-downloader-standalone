@@ -230,6 +230,8 @@ class Download:
         task_id: str | None,
     ):
         async with self.semaphore:
+            # Temp 目录可能被其他实例关闭时清理掉，下载前确保目录存在。
+            self.temp.mkdir(parents=True, exist_ok=True)
             headers = self.headers.copy()
             temp = self.temp.joinpath(f"{name}.{format_}")
             completed = self.__update_headers_range(
