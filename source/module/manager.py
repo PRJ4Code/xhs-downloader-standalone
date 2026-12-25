@@ -81,6 +81,9 @@ class Manager:
         cleaner: "Cleaner",
         print_object,
         album_download_mode: str = "images",
+        max_workers: int = 1,
+        batch_size: int = 20,
+        batch_pause: float = 60.0,
     ):
         self.print = print_object
         self.root = root
@@ -93,6 +96,9 @@ class Manager:
         self.impersonate = self.__check_impersonate(impersonate)
         self.retry = self.__check_integer(retry, 5, 0)
         self.avg_delay = self.__check_float(avg_delay, 6.0, 0.1)
+        self.max_workers = self.__check_integer(max_workers, 1, 1)
+        self.batch_size = min(self.__check_integer(batch_size, 20, 1), 20)
+        self.batch_pause = self.__check_float(batch_pause, 60.0, 0.0)
         self.chunk = self.__check_integer(chunk, 2 * 1024 * 1024, 1024 * 1024)
         self.name_format = self.__check_name_format(name_format)
         self.record_data = self.check_bool(record_data, False)

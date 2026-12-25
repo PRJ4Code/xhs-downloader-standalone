@@ -158,6 +158,36 @@ class Setting(Screen):
                 type="number",
                 id="avg_delay",
             ),
+            Label(
+                _("下载文件的最大并发数"),
+                classes="params",
+            ),
+            Input(
+                str(self.data["max_workers"]),
+                placeholder="1",
+                type="integer",
+                id="max_workers",
+            ),
+            Label(
+                _("批量处理时每批最多作品数量（上限 20）"),
+                classes="params",
+            ),
+            Input(
+                str(self.data["batch_size"]),
+                placeholder="20",
+                type="integer",
+                id="batch_size",
+            ),
+            Label(
+                _("批次之间暂停时间，单位：秒"),
+                classes="params",
+            ),
+            Input(
+                str(self.data["batch_pause"]),
+                placeholder="60.0",
+                type="number",
+                id="batch_pause",
+            ),
             Label(),
             Container(
                 Checkbox(
@@ -316,6 +346,9 @@ class Setting(Screen):
                 "chunk": int(self.query_one("#chunk").value),
                 "max_retry": int(self.query_one("#max_retry").value),
                 "avg_delay": float(self.query_one("#avg_delay").value),
+                "max_workers": int(self.query_one("#max_workers").value),
+                "batch_size": int(self.query_one("#batch_size").value),
+                "batch_pause": float(self.query_one("#batch_pause").value),
                 "record_data": self.query_one("#record_data").value,
                 "image_format": self.query_one("#image_format").value.lower(),
                 "folder_mode": self.query_one("#folder_mode").value,

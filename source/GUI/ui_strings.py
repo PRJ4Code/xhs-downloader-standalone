@@ -154,6 +154,20 @@ def get_ui_messages() -> dict[str, str]:
         "settings.avg_delay_help": _(
             "每次请求数据前的等待时间均值，用于避免请求过于频繁"
         ),
+        "settings.max_workers": _("下载并发数"),
+        "settings.max_workers_help": _(
+            "同时下载文件的最大并发数，建议保持 1 以降低风控风险"
+        ),
+        "settings.batch_size": _("每批作品数量"),
+        "settings.batch_size_help": _(
+            "批量下载时每批最多处理的作品数量，上限为 20 条"
+        ),
+        "settings.batch_pause": _("批次间隔时间"),
+        "settings.batch_pause_help": _(
+            "每批作品处理完成后暂停的时间，用于降低批量请求频率"
+        ),
+        "settings.items": _("条"),
+        "settings.item_unit": _("个"),
         "settings.chunk": _("下载数据块大小"),
         "settings.byte": _("字节"),
         "settings.chunk_help": _("每次从下载响应中读取并写入临时文件的数据量"),

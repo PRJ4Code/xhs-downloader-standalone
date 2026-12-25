@@ -67,7 +67,7 @@ FILE_SIGNATURES_LENGTH = max(
     offset + len(signature) for offset, signature, _ in FILE_SIGNATURES
 )
 
-MAX_WORKERS: int = 4
+MAX_WORKERS: int = 1
 
 if __name__ == "__main__":
     print(__VERSION__)

@@ -12,7 +12,6 @@ from ..module import (
     ERROR,
     FILE_SIGNATURES,
     FILE_SIGNATURES_LENGTH,
-    MAX_WORKERS,
     logging,
     # sleep_time,
 )
@@ -28,7 +27,6 @@ __all__ = ["Download"]
 
 
 class Download:
-    SEMAPHORE = Semaphore(MAX_WORKERS)
     WRITE_BUFFER_SIZE = 1024 * 1024 * 100
     CONTENT_TYPE_MAP = {
         "image/png": "png",
@@ -70,6 +68,7 @@ class Download:
         self.live_download = manager.live_download
         self.author_archive = manager.author_archive
         self.write_mtime = manager.write_mtime
+        self.semaphore = Semaphore(manager.max_workers)
 
     def get_download_type(self, type_: str) -> str:
         if type_ == _("图集"):
@@ -230,7 +229,7 @@ class Download:
         progress: Callable[[dict], None] | None,
         task_id: str | None,
     ):
-        async with self.SEMAPHORE:
+        async with self.semaphore:
             headers = self.headers.copy()
             temp = self.temp.joinpath(f"{name}.{format_}")
             completed = self.__update_headers_range(

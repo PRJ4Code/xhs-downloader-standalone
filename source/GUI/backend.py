@@ -375,6 +375,7 @@ class GuiBackend:
     async def _worker_loop(self) -> None:
         """串行消费任务队列；任务进入 processing 后不再允许取消。"""
 
+        processed_in_batch = 0
         while True:
             task_id = await self.task_queue.get()
             try:
@@ -383,6 +384,25 @@ class GuiBackend:
                     await self._process_task(task)
             finally:
                 self.task_queue.task_done()
+            processed_in_batch += 1
+            manager = getattr(self.xhs, "manager", None)
+            batch_size = max(
+                1, min(int(getattr(manager, "batch_size", 20) or 20), 20)
+            )
+            if self.task_queue.empty():
+                processed_in_batch = 0
+            elif processed_in_batch >= batch_size:
+                pause = float(getattr(manager, "batch_pause", 0.0) or 0.0)
+                if pause > 0:
+                    self.add_log(
+                        _("本批 {0} 个作品处理完成，暂停 {1} 秒后继续下一批").format(
+                            processed_in_batch,
+                            pause,
+                        ),
+                        "info",
+                    )
+                    await asyncio.sleep(pause)
+                processed_in_batch = 0
 
     async def _process_task(self, task: TaskState) -> None:
         """执行单个作品的跳过判断、提取和下载，并更新最终状态。"""
@@ -658,6 +678,9 @@ class GuiBackend:
                     "timeout": manager.timeout,
                     "max_retry": manager.retry,
                     "avg_delay": manager.avg_delay,
+                    "max_workers": manager.max_workers,
+                    "batch_size": manager.batch_size,
+                    "batch_pause": manager.batch_pause,
                     "image_format": manager.image_format,
                     "video_preference": manager.video_preference,
                     "proxy": manager.proxy,

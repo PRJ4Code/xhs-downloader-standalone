@@ -21,6 +21,9 @@ class Settings:
         "proxy_download": False,  # 下载文件时使用网络代理
         "timeout": 10,  # 超时时间(秒)
         "avg_delay": 6.0,  # 请求数据的间隔时间均值(秒)
+        "max_workers": 1,  # 下载文件的最大并发数
+        "batch_size": 20,  # 批量处理时每批最多作品数量(上限 20)
+        "batch_pause": 60.0,  # 批次之间暂停时间(秒)
         "chunk": 1024 * 1024 * 2,  # 下载块大小(字节)
         "max_retry": 5,  # 最大重试次数
         "record_data": False,  # 是否记录作品数据

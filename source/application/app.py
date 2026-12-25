@@ -169,6 +169,9 @@ class XHS:
         script_host="0.0.0.0",
         script_port=5558,
         album_download_mode="images",
+        max_workers: int = 1,
+        batch_size: int = 20,
+        batch_pause: float = 60.0,
         **kwargs,
     ):
         switch_language(language)
@@ -203,6 +206,9 @@ class XHS:
             self.CLEANER,
             self.print,
             album_download_mode=album_download_mode,
+            max_workers=max_workers,
+            batch_size=batch_size,
+            batch_pause=batch_pause,
         )
         self.mapping_data = mapping_data or {}
         self.map_recorder = MapRecorder(
@@ -338,19 +344,16 @@ class XHS:
             return []
         statistics = new_statistics(len(urls))
         self.logging(_("共 {0} 个小红书作品待处理...").format(statistics.all))
-        result = [
-            await self.__deal_extract(
-                i,
-                download,
-                index,
-                check_record=check_record,
-                proxy=proxy,
-                count=statistics,
-                progress_callback=progress_callback,
-                task_id=task_id,
-            )
-            for i in urls
-        ]
+        result = await self.__deal_batch_links(
+            urls,
+            download,
+            index,
+            check_record=check_record,
+            count=statistics,
+            progress_callback=progress_callback,
+            task_id=task_id,
+            proxy=proxy,
+        )
         self.show_statistics(
             statistics,
         )
@@ -401,19 +404,63 @@ class XHS:
             )
         else:
             statistics = new_statistics(len(url))
-            [
-                await self.__deal_extract(
-                    u,
-                    download,
-                    index,
-                    check_record=check_record,
-                    count=statistics,
-                )
-                for u in url
-            ]
+            await self.__deal_batch_links(
+                url,
+                download,
+                index,
+                check_record=check_record,
+                count=statistics,
+            )
             self.show_statistics(
                 statistics,
             )
+
+    async def __deal_batch_links(
+        self,
+        urls: list[str],
+        download: bool,
+        index: list | tuple | None,
+        check_record: bool,
+        count: SimpleNamespace,
+        progress_callback: Callable[[dict], None] | None = None,
+        task_id: str | None = None,
+        proxy: str | None = None,
+    ) -> list[dict]:
+        """按批处理作品链接，每批不超过 batch_size 条，批次之间暂停。"""
+        batch_size = self.manager.batch_size
+        pause = self.manager.batch_pause
+        batches = [urls[i:i + batch_size] for i in range(0, len(urls), batch_size)]
+        results: list[dict] = []
+        for number, batch in enumerate(batches, start=1):
+            self.logging(
+                _("正在处理第 {0}/{1} 批作品（本批 {2} 个）").format(
+                    number,
+                    len(batches),
+                    len(batch),
+                )
+            )
+            for i in batch:
+                results.append(
+                    await self.__deal_extract(
+                        i,
+                        download,
+                        index,
+                        check_record=check_record,
+                        proxy=proxy,
+                        count=count,
+                        progress_callback=progress_callback,
+                        task_id=task_id,
+                    )
+                )
+            if number < len(batches) and pause > 0:
+                self.logging(
+                    _("第 {0} 批处理完成，暂停 {1} 秒后继续下一批").format(
+                        number,
+                        pause,
+                    )
+                )
+                await sleep(pause)
+        return results
 
     async def extract_links(
         self,

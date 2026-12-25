@@ -1118,6 +1118,9 @@
         document.getElementById("settingsTimeout").value = String(settings.timeout);
         document.getElementById("settingsMaxRetry").value = String(settings.max_retry);
         document.getElementById("settingsAvgDelay").value = String(settings.avg_delay);
+        document.getElementById("settingsMaxWorkers").value = String(settings.max_workers);
+        document.getElementById("settingsBatchSize").value = String(settings.batch_size);
+        document.getElementById("settingsBatchPause").value = String(settings.batch_pause);
         document.getElementById("settingsChunkSize").value = String(settings.chunk);
         document.getElementById("settingsLanguage").value = settings.language;
         document.getElementById("settingsScriptServer").checked = Boolean(settings.script_server);
@@ -1174,6 +1177,9 @@
             timeout: Number(document.getElementById("settingsTimeout").value || 10),
             max_retry: Number(document.getElementById("settingsMaxRetry").value || 5),
             avg_delay: Number(document.getElementById("settingsAvgDelay").value) || 6,
+            max_workers: Number(document.getElementById("settingsMaxWorkers").value) || 1,
+            batch_size: Number(document.getElementById("settingsBatchSize").value) || 20,
+            batch_pause: Number(document.getElementById("settingsBatchPause").value) || 0,
             chunk: chunkSize,
             language: document.getElementById("settingsLanguage").value,
             script_server: document.getElementById("settingsScriptServer").checked,

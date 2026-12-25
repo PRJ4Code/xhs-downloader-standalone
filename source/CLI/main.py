@@ -161,6 +161,19 @@ class CLI:
                 ),
             ),
             ("--max_retry", "-mr", "int", _("请求数据失败时，重试的最大次数")),
+            ("--max_workers", "-mw", "int", _("下载文件的最大并发数")),
+            (
+                "--batch_size",
+                "-bs",
+                "int",
+                _("批量处理时每批最多作品数量，上限 20"),
+            ),
+            (
+                "--batch_pause",
+                "-bp",
+                "float",
+                _("批次之间暂停时间，单位：秒"),
+            ),
             ("--record_data", "-rd", "bool", _("是否记录作品数据至文件")),
             (
                 "--image_format",
@@ -302,6 +315,21 @@ class CLI:
     "--max_retry",
     "-mr",
     type=int,
+)
+@option(
+    "--max_workers",
+    "-mw",
+    type=int,
+)
+@option(
+    "--batch_size",
+    "-bs",
+    type=int,
+)
+@option(
+    "--batch_pause",
+    "-bp",
+    type=float,
 )
 @option(
     "--record_data",
