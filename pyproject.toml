@@ -1,0 +1,23 @@
+[project]
+name = "xhs-downloader-standalone"
+version = "2.9.0"
+description = "小红书作品 / 账号主页批量下载工具（独立版）"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiofiles>=25.1.0",
+    "aiosqlite>=0.22.1",
+    "click>=8.4.2",
+    "curl-cffi>=0.16.2",
+    "emoji>=2.16.0",
+    "fastapi>=0.165.2",
+    "lxml>=6.2.1",
+    "pydantic>=2.13.4",
+    "pyperclip>=1.11.0",
+    "pywebview>=6.2.1",
+    "playwright>=1.50",
+    "rich>=15.0.0",
+    "textual>=8.2.8",
+    "uvicorn[standard]>=0.55.0",
+    "websockets>=17.4",
+]

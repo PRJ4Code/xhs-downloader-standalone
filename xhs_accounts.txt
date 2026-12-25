@@ -1,0 +1,11 @@
+# 小红书批量下载账号清单
+# 每行填写一个博主账号，支持以下格式：
+#   1. 账号主页链接：https://www.xiaohongshu.com/user/profile/作者ID
+#   2. 包含账号主页链接的分享文本
+#   3. 24 位纯作者 ID（程序会自动拼接为账号主页链接）
+# 以 # 开头的行会被忽略；空行会被忽略。
+#
+# 示例（请删除行首 # 后填写真实账号）：
+# https://www.xiaohongshu.com/user/profile/5ff93e740000000001005f40
+# https://www.xiaohongshu.com/user/profile/5ff93e740000000001005f40?xsec_token=XXX&xsec_source=pc_search
+# 5ff93e740000000001005f40
