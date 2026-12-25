@@ -16,6 +16,25 @@ This directory is a standalone Xiaohongshu (RedNote) downloader extracted from `
 - Clipboard reading and clipboard monitoring download (non-Docker environments)
 - Userscript integration for pushing download tasks
 
+## Why choose this project?
+
+Most Xiaohongshu downloaders on the market only let you **paste one work link and download a single note** at a time. Archiving a whole creator means copying links one by one - slow, tedious and easy to miss something.
+
+**XHS-Downloader Standalone supports whole-profile batch downloading out of the box:**
+
+- 🚀 **One profile link, the entire account**: paste `https://www.xiaohongshu.com/user/profile/AUTHOR_ID` and it walks the profile to download **all images, albums, videos and live photos** published by that account in one go - no more copying links one by one
+- 📚 **Multi-account batch mode**: feed it an account list (`xhs_accounts.txt`), one creator per line, and let it archive all of their works unattended
+- 🛡️ **Built-in risk-control protection**: batch rate limiting (default max 20 works per batch and a 60 s pause between batches) plus download concurrency 1 by default, all configurable, to avoid triggering rate limits or forced logout
+- 🧩 **Many ways to run**: terminal menu, desktop GUI (pywebview), full-screen TUI, CLI, HTTP API, MCP, and browser userscript integration
+- 📦 **Complete file management**: image formats (JPEG/PNG/WEBP/HEIC/AUTO), video quality preference, author archiving, per-work folders, naming rules, mtime sync, cover/live-photo downloads
+- 🔁 **Resume and dedupe**: download-history database skips already downloaded works and unfinished files resume from where they stopped
+- 📝 **Metadata export**: save work info as TXT / Markdown with title, author, tags, engagement data and download URLs
+- 💻 **Ready to run**: Windows x64 executable available in Releases (extract and run), or run from source with Python 3.12+
+
+> While others are still copying links one by one, you can already archive an entire creator's catalogue.
+>
+> ⚠️ Whole-profile batch downloading requires a logged-in web Cookie; tune the request rate carefully. Batch downloading carries risks of rate limiting, forced logout or even account suspension, and you bear all consequences. See the Risk Notice below.
+
 ## Requirements
 
 - Python >= 3.12
