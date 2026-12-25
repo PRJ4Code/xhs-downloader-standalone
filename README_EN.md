@@ -351,3 +351,9 @@ Common causes and workarounds:
 ## Disclaimer and Credits
 
 This project is modified and organized based on [JoeanAmier/XHS-Downloader](https://github.com/JoeanAmier/XHS-Downloader), following the original project's license (see `LICENSE`). This project is for learning and research only; do not use it for any illegal or commercial purposes. Users are responsible for any consequences of use.
+
+## Risk Notice and Disclaimer
+
+- **Batch downloading all works from an account homepage carries risk**: it frequently accesses Xiaohongshu APIs and may lead to rate limiting, captcha/verification challenges, session invalidation (forced logout in your browser), or even account restrictions/suspension; configuring and using cookies also carries account security risks.
+- Evaluate the risks yourself and tune `max_workers`, `batch_size` (max 20) and `batch_pause` to avoid high-frequency requests.
+- **You bear all consequences of using this feature (including configuring cookies and batch downloading all works under an account). The author and contributors of this project assume no responsibility.**
