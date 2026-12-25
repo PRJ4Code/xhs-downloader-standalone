@@ -109,6 +109,52 @@ uv run main.py
 - 未配置 Cookie 时，视频作品可能只能下载低分辨率文件；建议配置 Cookie 以获取更高画质（无需登录也可配置普通 Cookie）。
 - Cookie 保存在 `Volume/settings.json` 中，请勿公开或提交到公开仓库。
 
+### 如何找到 Cookie
+
+> 前提：先在浏览器中正常登录小红书网页版（https://www.xiaohongshu.com）。
+
+**方法一：从浏览器开发者工具的网络请求中复制（推荐，最完整）**
+
+1. 用 Chrome / Edge 打开 https://www.xiaohongshu.com 并确认已登录。
+2. 按 `F12` 打开开发者工具，切换到 **网络（Network）** 面板，勾选 **Fetch/XHR** 过滤。
+3. 按 `F5` 刷新页面，在请求列表中点击任意一条发往 `xiaohongshu.com` 的请求（例如 `user/me`、`feed` 等）。
+4. 在右侧 **标头（Headers）** → **请求标头（Request Headers）** 中找到 **`Cookie`** 一项，全选复制它的值。
+5. 粘贴到程序中即可（保留 `name=value; name2=value2` 的原始格式，程序会自动处理 `Cookie:` 前缀与多余空白）。
+
+**方法二：从 Application 面板逐个查看**
+
+1. `F12` → **应用（Application）** → **存储（Storage）** → **Cookie** → `https://www.xiaohongshu.com`。
+2. 在列表中找到 `web_session` 等字段，把各字段按 `name=value` 形式用分号拼接，例如：
+   ```
+   a1=xxxx; webId=xxxx; web_session=xxxx; ...
+   ```
+3. 复制拼接后的完整字符串粘贴到程序中。
+
+**方法三：控制台快速获取（可能缺少 HttpOnly 字段）**
+
+在已登录的小红书页面打开开发者工具 **控制台（Console）**，执行：
+
+```js
+document.cookie
+```
+
+注意：`web_session` 等关键登录字段是 HttpOnly 的，`document.cookie` **可能不包含**；如果复制后程序提示登录状态无效，请改用方法一或方法二。
+
+**粘贴到程序的位置**
+
+- 终端菜单：选择第 4 项「设置小红书 Cookie（直接粘贴）」并粘贴。
+- GUI：程序设置 → 网络设置 → Cookie，保存配置。
+- TUI：程序设置界面中的 Cookie 输入框。
+- CLI / 配置文件：`--cookie "..."` 或 `Volume/settings.json` 中的 `cookie` 字段。
+
+**注意**
+
+- Cookie 等同于你的小红书登录凭证，**不要分享、截图或提交到任何公开仓库**。
+- Cookie 会过期；若程序提示「登录状态无效或已过期」，重新按上述步骤复制一份即可。
+- 批量下载账号主页作品存在被限流、强制下线甚至封禁的风险，请合理设置 `max_workers`、`batch_size`、`batch_pause`，后果由使用者自行承担。
+
+![获取 Cookie 示意图](static/screenshot/获取Cookie示意图.png)
+
 ## 运行模式
 
 | 模式 | 启动命令 | 说明 |

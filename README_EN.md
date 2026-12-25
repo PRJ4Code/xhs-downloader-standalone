@@ -102,6 +102,37 @@ Rules:
 - Without a Cookie, videos may only be available in low resolution; configuring a Cookie is recommended for higher quality (a normal Cookie may be used without logging in).
 - The Cookie is stored in `Volume/settings.json`. Do not share it or commit it to public repositories.
 
+### How to find your Cookie
+
+> Prerequisite: log in to the Xiaohongshu web version (https://www.xiaohongshu.com) in your browser first.
+
+**Method 1: Copy from DevTools Network requests (recommended, most complete)**
+
+1. Open https://www.xiaohongshu.com in Chrome / Edge and make sure you are logged in.
+2. Press `F12` to open DevTools, switch to the **Network** panel and enable the **Fetch/XHR** filter.
+3. Press `F5` to reload, then click any request sent to `xiaohongshu.com` (e.g. `user/me`, `feed`).
+4. In **Headers** -> **Request Headers**, find **`Cookie`**, select and copy its full value.
+5. Paste it into the program as-is (`name=value; name2=value2`); the program strips a leading `Cookie:` prefix and extra whitespace automatically.
+
+**Method 2: Inspect cookies in the Application panel**
+
+1. `F12` -> **Application** -> **Storage** -> **Cookies** -> `https://www.xiaohongshu.com`.
+2. Find fields such as `web_session` and join them as `name=value` pairs separated by semicolons, e.g. `a1=xxxx; webId=xxxx; web_session=xxxx; ...`.
+3. Paste the assembled string into the program.
+
+**Method 3: Console (may miss HttpOnly fields)**
+
+Run `document.cookie` in the DevTools **Console** on the logged-in Xiaohongshu page. Note that `web_session` and other critical login cookies are HttpOnly and **may not appear** in `document.cookie`; if login state is reported as invalid, use Method 1 or 2 instead.
+
+**Where to paste it**
+
+- Terminal menu: option 4 "Set Xiaohongshu Cookie (paste directly)".
+- GUI: Settings -> Network -> Cookie, then save.
+- TUI: Cookie field in the settings screen.
+- CLI / config: `--cookie "..."` or the `cookie` field in `Volume/settings.json`.
+
+> The Cookie is your login credential: never share it or commit it to a public repository. Cookies expire; copy a fresh one if the program reports an invalid/expired login. Batch downloading a profile carries rate-limiting/logout/ban risks; tune `max_workers`, `batch_size` and `batch_pause` and use at your own risk.
+
 ## Run Modes
 
 | Mode | Command | Description |
